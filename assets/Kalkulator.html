@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="sq">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vëllimi i ujit në tub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#102f40;font:16px/1.4 system-ui,sans-serif}main{margin:4vh auto;width:min(94%,520px);background:white;border-radius:24px;box-shadow:0 10px 40px #19304510;overflow:hidden}
+header,section,footer{padding:22px 6%}header{background:#0b2e40;color:white;padding-bottom:8px}
+small{font-size:12px;font-weight:700;letter-spacing:1.6px;color:#70e3dd}
+h1{margin:5px 0;font-size:clamp(24px,6vw,32px)}svg{width:100%;display:block;max-height:160px}
+label{display:block;font-size:15px;font-weight:650}
+span{display:flex;align-items:center;background:#f5f8fa;border:1px solid #cfdde2;border-radius:12px;padding:0 16px;margin:6px 0 14px;color:#486673}
+span:focus-within{outline:2px solid #008888}
+input{min-width:0;width:100%;font:600 23px system-ui;color:#123447;border:none;outline:none;background:none;padding:10px 0}
+p{font-size:14px;color:#476576;margin:0}
+section{padding-bottom:16px}
+footer{background:#dcf7f2;color:#075855}
+strong{display:block;font-size:clamp(28px,8vw,40px);letter-spacing:-1px;overflow-wrap:anywhere}
+#more{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+button{float:right;background:none;border:0;color:#006e70;font:600 15px system-ui;padding:4px 0 8px 12px;cursor:pointer;text-decoration:underline}
+#err{color:#a63317;font-size:15px}
+@media(max-width:550px){main{margin:10px auto}header,section,footer{padding-top:16px}}
+</style>
+<main>
+<header><small>TUBA TË BRINJËZUAR</small>
+<h1>Vëllimi i ujit në tub</h1>
+<svg viewBox="0 0 360 150" role="img" aria-label="Skica e tubit me matjen e diametrit të brendshëm dhe të gjatësisë">
+<defs>
+<linearGradient id="rib" x2="0" y2="1"><stop stop-color="#607988"/><stop offset=".22" stop-color="#344956"/><stop offset=".63" stop-color="#111b24"/><stop offset="1" stop-color="#040c13"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#58dafa"/><stop offset="1" stop-color="#0074be"/></linearGradient>
+<marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="white"/></marker>
+</defs>
+<g id="ribs"></g>
+<ellipse cx="105" cy="89" rx="37" ry="53" fill="#0c141b" stroke="#556977" stroke-width="2"/>
+<ellipse cx="105" cy="89" rx="30" ry="45" fill="url(#water)" stroke="#ffce4b" stroke-width="5"/>
+<path d="M105 48V130M115 26H301" stroke="white" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<path d="M66 89H101" stroke="white" stroke-dasharray="3 3"/>
+<g font-size="13" font-weight="600" fill="white" text-anchor="middle"><text x="208" y="17" id="len"></text><text x="34" y="80">Ø brenda</text><text x="34" y="103" id="diam"></text></g>
+</svg></header>
+<section>
+<label>Diametri i brendshëm<span><input inputmode="decimal" id="d" value="500" placeholder="p.sh. 500" maxlength="14">mm</span></label>
+<label>Gjatësia e tubit<span><input inputmode="decimal" id="l" value="6" placeholder="p.sh. 6" maxlength="14">m</span></label>
+<p>Përdor diametrin e matur nga brenda (ID). Brinjët e jashtme nuk përfshihen në matje.</p>
+</section>
+<footer><button id="clear">Pastro</button>Kapaciteti i plotë
+<div aria-live="polite"><strong id="lit"></strong><div id="more"></div><div id="err"></div></div>
+</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+for(let x=300;x>105;x-=13){
+ const rib=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+ Object.entries({cx:x,cy:89,rx:37,ry:53,fill:'url(#rib)',stroke:'#09151d','stroke-width':3}).forEach(([k,v])=>rib.setAttribute(k,v));
+ el('ribs').append(rib);
+}
+function read(id){
+ const s=el(id).value.trim().replace(',','.');
+ return /^(?:\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN;
+}
+function fmt(n,places=2){
+ return n<10**(-places)||n>=1e12?n.toExponential(3).replace('.',','):n.toLocaleString('de-DE',{maximumFractionDigits:places}).replaceAll('.',' ');
+}
+function calculate(){
+ const d=read('d'),l=read('l'),perMeter=Math.PI*d*d/4000,liters=perMeter*l;
+ const ok=d>0&&l>0&&Number.isFinite(liters);
+ el('diam').textContent=d>0&&d<100000&&d>=1?fmt(d,2)+' mm':'ID';
+ el('len').textContent=l>0?fmt(l,4)+' m':'Gjatësia';
+ el('lit').textContent=ok?fmt(liters)+' L':'—';
+ el('more').textContent=ok?fmt(liters/1000,5)+' m³  ·  '+fmt(perMeter)+' L/m':'';
+ el('err').textContent=ok?'':'Shkruaj dy vlera mbi zero. Për dhjetore përdor presje ose pikë.';
+}
+for(const id of ['d','l']){
+ el(id).oninput=calculate;
+ el(id).onfocus=()=>el(id).select();
+}
+el('clear').onclick=()=>{el('d').value=el('l').value='';calculate();el('d').focus()};
+calculate();
+</script>
+</html>
